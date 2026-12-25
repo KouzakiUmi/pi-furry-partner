@@ -28,6 +28,7 @@ import { withListenFrames } from "./lib/listen.mjs";
 import { withSearchFrames } from "./lib/search.mjs";
 import { createResponseLatency, withResponseLatency } from "./lib/response-latency.mjs";
 import { normalizeLanguage, resolveLanguage, systemLanguage, localize, localizeSnapshot, replaceActivityCopy, nativeChineseEnabled, compactPromptEnabled, personaFilename, companionName, companionSubtitle, mascotDescription } from "./lib/language.mjs";
+import { mergeStatusPhrases } from "./lib/status-phrases-extra.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const packageConfigPath = join(root, "config.json");
@@ -74,6 +75,11 @@ export default function (pi: ExtensionAPI) {
     "zh-CN": { copy: read("assets/status-copy.json"), phrases: read("assets/status-phrases.json") },
     en: { copy: read("assets/status-copy.en.json"), phrases: read("assets/status-phrases.en.json") },
   };
+  // The v2.4.0 status-phrases assets are frozen legacy resources; extra pools
+  // live in code and are merged onto them so every state rotates 20 lines.
+  for (const language of ["zh-CN", "en"] as const) {
+    voices[language].phrases = mergeStatusPhrases(voices[language].phrases, language);
+  }
   const voice = { labels: {}, bubbles: {}, phrases: {} };
   const l = (zh: string, en: string) => localize(settings.language, zh, en);
   function updateVoice() {

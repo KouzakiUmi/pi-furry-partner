@@ -4,6 +4,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DEMO_PERIOD_MS, DEMO_SEQUENCE } from "../lib/activity.mjs";
+import { mergeStatusPhrases } from "../lib/status-phrases-extra.mjs";
 
 // Run actual extension factories and Pi rendering without a model/session runtime.
 // Commands save only to a temporary package copy under this workspace's work/.
@@ -402,7 +403,7 @@ try {
   await emit("agent_before_settle",{outcome:"completed"});await emit("agent_settled",{aborted:false});
   checks.push("Real registered state events handle parallel tools without secret payloads; token bursts retain exactly one existing animation deadline");
 
-  const phraseData = JSON.parse(await readFile(join(scratch,"assets/status-phrases.json"),"utf8"));
+  const phraseData = mergeStatusPhrases(JSON.parse(await readFile(join(scratch,"assets/status-phrases.json"),"utf8")), "zh-CN");
   currentEditor.setWorkingStatusIndicator({kind:"working",renderInBorder:()=>"Working",renderSpinnerInBorder:()=>"*"});
   await command("demo thinking");currentEditor.setText("");
   const busyLines=plain(currentEditor.render(160));

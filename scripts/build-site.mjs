@@ -10,6 +10,7 @@ import { withWatchFrames } from "../lib/watch.mjs";
 import { withSearchFrames } from "../lib/search.mjs";
 import { LISTEN_DURATION_MS, withListenFrames } from "../lib/listen.mjs";
 import { withPokeFrame } from "../lib/poke.mjs";
+import { mergeStatusPhrases } from "../lib/status-phrases-extra.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
@@ -31,7 +32,12 @@ for (const file of ["activity", "actions", "motion", "poke", "listen"]) {
   const source = await readFile(join(root, "lib", `${file}.mjs`), "utf8");
   await writeFile(join(out, "runtime", `${file}.js`), source.replace(/\.mjs(["'])/g, '.js$1'));
 }
-for (const file of ["status-phrases.json", "status-copy.json"]) await copyFile(join(root, "assets", file), join(out, "assets", file));
+await copyFile(join(root, "assets/status-copy.json"), join(out, "assets/status-copy.json"));
+{
+  // The site preview uses the same merged phrase pools as the extension.
+  const phrases = mergeStatusPhrases(JSON.parse(await readFile(join(root, "assets/status-phrases.json"), "utf8")), "zh-CN");
+  await writeFile(join(out, "assets/status-phrases.json"), JSON.stringify(phrases, null, 2) + "\n");
+}
 await copyFile(join(root, "assets/poses/think.png"), join(out, "assets/umi-think.png"));
 const sheets = {};
 for (const style of ["umi", "umi-pixel"]) {

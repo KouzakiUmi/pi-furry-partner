@@ -10,6 +10,7 @@ import { createStatusFooter } from "../lib/footer.mjs";
 import { createQuickActions, buildUsageDetails } from "../lib/quick-actions.mjs";
 import { createChineseAutocompleteFactory } from "../lib/command-chinese.mjs";
 import { normalizeLanguage, resolveLanguage, detectSystemLanguage, replaceActivityCopy, localizeSnapshot, nativeChineseEnabled, compactChineseEnabled, compactPromptEnabled, compactPromptFilename, companionName, companionSubtitle, personaFilename, mascotDescription } from "../lib/language.mjs";
+import { EXTRA_PHRASES } from "../lib/status-phrases-extra.mjs";
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
 const [copy, phrases, englishCopy, englishPhrases] = await Promise.all([
@@ -58,6 +59,25 @@ for (const key of Object.keys(copy.labels)) {
   assert.ok(englishCopy.bubbles[key] && !cjk.test(englishCopy.bubbles[key]));
   assert.equal(englishPhrases.phrases[key].length, phrases.phrases[key].length);
   assert.ok(englishPhrases.phrases[key].every((text) => text && !cjk.test(text)));
+}
+for (const [language, base, extra] of [["zh-CN", phrases, EXTRA_PHRASES["zh-CN"]], ["en", englishPhrases, EXTRA_PHRASES.en]]) {
+  assert.deepEqual(Object.keys(extra).sort(), Object.keys(base.phrases).sort());
+  for (const [key, lines] of Object.entries(base.phrases)) {
+    assert.equal(extra[key].length, EXTRA_PHRASES[language === "en" ? "zh-CN" : "en"][key].length, `${language} ${key}: extra parity`);
+    const merged = [...lines, ...extra[key]];
+    assert.equal(merged.length, 20, `${language} ${key}: 20 rotating lines`);
+    assert.equal(new Set(merged).size, merged.length, `${language} ${key}: rotating lines stay unique`);
+    for (const text of extra[key]) {
+      assert.ok(text && (language === "en" ? !cjk.test(text) : true), `${language} ${key}: extra line stays in its language`);
+      assert.ok(terminalWidth(text) <= (language === "en" ? 66 : 36), `${language} ${key}: extra line fits the phrase lane`);
+    }
+  }
+}
+assert.doesNotMatch(JSON.stringify(EXTRA_PHRASES), /模型|回包|首个输出|服务端|请求|\b(?:model|token|server|agent|request)\b|first output|answer text/i,
+  "Extra companion lines must not become a third-person backend status report");
+for (const [language, base, extra] of [["zh-CN", phrases, EXTRA_PHRASES["zh-CN"]], ["en", englishPhrases, EXTRA_PHRASES.en]]) for (const key of ["waiting", "waiting_user"]) {
+  assert.ok([...base.phrases[key], ...extra[key]].every((text) => !/读完|找到了|完成了|(?:finished|completed|found it|read the file)/i.test(text)),
+    `${language} ${key}: waiting copy cannot claim completed work`);
 }
 for (const [key, bubble] of Object.entries(englishCopy.bubbles)) assert.ok(terminalWidth(bubble) <= 10, `${key} needs two cells of paw clearance on each side`);
 for (const bubble of ["唔？", "我醒啦", "你来啦", "唔！", "z", "z · z", "z · z · z"]) {

@@ -59,6 +59,11 @@ for (const key of Object.keys(copy.labels)) {
   assert.equal(englishPhrases.phrases[key].length, phrases.phrases[key].length);
   assert.ok(englishPhrases.phrases[key].every((text) => text && !cjk.test(text)));
 }
+for (const [language, data, limit] of [["zh-CN", phrases, 36], ["en", englishPhrases, 66]]) for (const [key, lines] of Object.entries(data.phrases)) {
+  assert.equal(lines.length, 20, `${language} ${key}: 20 rotating lines`);
+  assert.equal(new Set(lines).size, lines.length, `${language} ${key}: rotating lines stay unique`);
+  assert.ok(lines.every((text) => text && (language === "en" ? !cjk.test(text) : true) && terminalWidth(text) <= limit), `${language} ${key}: every line fits the phrase lane`);
+}
 for (const [key, bubble] of Object.entries(englishCopy.bubbles)) assert.ok(terminalWidth(bubble) <= 10, `${key} needs two cells of paw clearance on each side`);
 for (const bubble of ["唔？", "我醒啦", "你来啦", "唔！", "z", "z · z", "z · z · z"]) {
   const localized = localizeSnapshot({ bubble, phrase: "", drowsy: bubble.startsWith("z") }, "en");

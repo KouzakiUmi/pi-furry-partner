@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createEditorControls, renderKeyboardHints } from "../lib/editor-controls.mjs";
 import { DOCK_CAPTION_ROWS } from "../lib/editor-layout.mjs";
+import { mergeStatusPhrases } from "../lib/status-phrases-extra.mjs";
 import { createVTTerminal } from "./vt-terminal.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -198,7 +199,7 @@ try {
 
   currentEditor.setWorkingStatusIndicator({kind:"working",renderInBorder:()=>"Working",renderSpinnerInBorder:()=>"*"});
   await extension.commands.get("mascot").handler("demo thinking",ctx);
-  const phraseData=JSON.parse(await readFile(join(scratch,"assets/status-phrases.json"),"utf8"));
+  const phraseData=mergeStatusPhrases(JSON.parse(await readFile(join(scratch,"assets/status-phrases.json"),"utf8")), "zh-CN");
   const busyRows=draw();const phrase=phraseData.phrases.thinking.find((value)=>busyRows.some((line)=>line.includes(value)));
   assert.ok(phrase);assert.equal(busyRows.filter((line)=>line.includes(phrase)).length,1);
   assert.ok(!busyRows.join("\n").includes("Working"));

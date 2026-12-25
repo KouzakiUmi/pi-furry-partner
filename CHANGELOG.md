@@ -2,6 +2,22 @@
 
 main 根目录维护原资源版，editions/hd/ 维护独立 HD 源码。v 标签发布原版 Latest，hd-v 标签发布 HD 且 latest=false。DSH 独立维护；下方旧版本记录保留历史说明。
 
+## 2.5.7 · 2026-12-25
+
+### 简体中文
+
+- 适配 Pi 1.6.1：原生中文界面、Pi 文档提示精简白名单与 CI 矩阵扩到 1.2.0／1.3.0／1.4.0／1.5.0／1.6.1，1.6.1 沿用 1.5.0 已核对的提示词布局；内置命令补全翻译继续按登记的英文原文精确匹配，未知版本回退原生行为。
+- 台词池扩充：18 组状态（含戳一戳与倾听）的中英文台词各扩到 20 条。新增 `lib/status-phrases-extra.mjs` 合并到冻结的原资源台词资产上，HD 直接更新自己的台词资源；字数保持与原版相当，站点预览同步使用合并后的台词池。
+- 构建与 CI：Pi 测试运行时新增 1.6.1 锁定依赖，1.2–1.4 的 `minimatch` 覆盖到 11.0.3，并调整工作流触发路径与标签重跑的回退逻辑；Nix 外壳与测试运行时同步支持 1.6.1。
+- 保留全部 507 个 v2.4.0 原资源文件、四种外观与原有动作路由；本版本不含 HD 素材或运行时，HD 仍为 2.5.1-preview.8，以 `hd-v2.5.1-preview.8` 发布且 latest=false。
+
+### English
+
+- Support Pi 1.6.1: the native Chinese UI, concise Pi documentation prompt allowlist and CI matrix now cover 1.2.0/1.3.0/1.4.0/1.5.0/1.6.1, with 1.6.1 sharing the reviewed 1.5.0 prompt layout. Built-in command translation keeps matching registered English strings exactly, and unknown versions fall back to native behavior.
+- Expand the companion pools: all 18 states (including poke and listening) now rotate through 20 Chinese and English lines. New lines live in `lib/status-phrases-extra.mjs` and merge onto the frozen original-resource phrase assets, while HD updates its own phrase files directly; lengths stay close to the original, and the site preview shows the merged pools.
+- Build and CI: add locked Pi 1.6.1 test runtime dependencies, override minimatch to 11.0.3 for the 1.2-1.4 runtimes, and adjust workflow path filters and tag-rerun fallbacks; the Nix shells and test runtimes follow 1.6.1.
+- Preserve all 507 original v2.4.0 files, the four styles and the original action routing. This release contains no HD artwork or runtime; HD stays at 2.5.1-preview.8 and ships separately as `hd-v2.5.1-preview.8` with latest=false.
+
 ## 2.5.6 · 2026-11-14
 
 ### 简体中文
